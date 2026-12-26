@@ -1,0 +1,16 @@
+/build*/
+/model/
+/data/
+/runs/
+/external/
+__pycache__/
+*.pyc
+*.pt
+*.bag
+*.npy
+*.bin
+*.onnx
+*.engine
+*.plan
+.venv/
+.ruff_cache/

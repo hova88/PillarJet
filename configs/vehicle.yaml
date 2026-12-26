@@ -1,0 +1,7 @@
+auto_height: true
+input_z_offset: 0.20
+near_car_score: 0.35
+near_truck_score: 0.35
+intensity_scale: 1.0
+small_box_support_mode: 2
+keep_legacy_classes: true
