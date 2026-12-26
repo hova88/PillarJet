@@ -1,6 +1,8 @@
 # Train Studio
 
-![Local dashboard](assets/studio.png)
+[Prepare custom scans](data.md) · [Scale training](training.md) · [Export for Orin](architecture.md)
+
+![Train Studio during a two-epoch nuScenes CPU test](assets/studio.png)
 
 Run from the checkout root in your training environment. No Node.js, hosted tracking service or external dashboard account is required.
 
