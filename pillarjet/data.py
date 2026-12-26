@@ -10,7 +10,7 @@ from . import CLASSES
 SIDE = 288
 
 
-def pack(p):
+def pack(p, inner=False):
     x, y, z = p[:, :3].T
     ay = np.abs(y)
     ego = (
@@ -27,7 +27,9 @@ def pack(p):
     order = keys.argsort(kind="stable")
     cells, start, count = np.unique(keys[order], return_index=True, return_counts=True)
     if len(cells) > 64000:
-        return pack(p[(x >= -12) & (x <= 30) & (ay <= 20)])
+        if inner:
+            raise ValueError("More than 64000 active pillars inside the output crop")
+        return pack(p[(x >= -12) & (x <= 30) & (ay <= 20)], inner=True)
     if not len(cells):
         raise ValueError("No valid pillars")
     keep = np.arange(len(keys)) - np.repeat(start, count) < 32
@@ -83,6 +85,8 @@ def targets(boxes):
 
 
 def parse(boxes):
+    if any(len(row) != 8 for row in boxes):
+        raise ValueError("Expected a class and seven box fields")
     a = np.asarray([[CLASSES.index(k), *row] for k, *row in boxes], dtype="f4").reshape(
         -1, 8
     )

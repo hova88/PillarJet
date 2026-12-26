@@ -23,7 +23,7 @@ Each folder should contain ordered XYZI scans only. The benchmark resets tempora
 ## Validation coverage
 
 - Converted the upstream ONNX pair and reproduced the four published file hashes.
-- Loaded the deployment bundle in PyTorch, re-exported it, rebuilt TensorRT and checked detection counts on 27 scans. All 27 counts matched at 0.35. This check alone does not establish numeric equivalence.
+- Loaded the deployment bundle in PyTorch, re-exported it, rebuilt TensorRT and checked detection counts on 27 scans. At 0.35, the 164 prediction rows across these frames matched exactly after sorting, including class, center, dimensions, yaw and confidence. Different TensorRT builds may choose different kernels.
 - Ran CPU backpropagation, checkpoint resume, ONNX export, target engine build and native inference with synthetic data.
 - Checked the merged-cloud ROS bridge with an isolated master and verified the original header stamp. Compiled the optional C++ vehicle adapter against a local SDK.
 - Full dataset training, official nuScenes and Waymo evaluation, multi-GPU throughput, vehicle integration and long-duration thermal tests remain unverified.

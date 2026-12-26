@@ -70,3 +70,11 @@ class TestContract(unittest.TestCase):
         self.assertEqual(tuple(x.shape), (1, 288, 288, 32))
         x.sum().backward()
         self.assertIsNotNone(net.first.weight.grad)
+
+    def test_dense_crop_fails_cleanly(self):
+        x, y = np.meshgrid(
+            np.arange(-74, 187) * 0.16 + 0.08, np.arange(-125, 125) * 0.16 + 0.08
+        )
+        p = np.column_stack((x.ravel(), y.ravel(), np.zeros((x.size, 2)))).astype("f4")
+        with self.assertRaisesRegex(ValueError, "64000"):
+            pack(p)
