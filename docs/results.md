@@ -1,29 +1,42 @@
 # Reference measurements
 
-Jetson Orin Nano, L4T 35.4.1, CUDA 11.4, TensorRT 8.5.2. Single process, batch one, automatic height, score 0.35. Three recorded sequences were replayed from local arrays. Every scan was processed. Wall-clock timing starts after loading each array and stops when the NumPy detections and height offset return. It includes host transfers, alignment, CUDA encoding, inference, decoding and suppression. File I/O, visualization, ROS and engine initialization are excluded.
+Jetson Orin Nano, L4T 35.4.1, CUDA 11.4, TensorRT 8.5.2. The public five-class bundle processed every LIDAR_TOP keyframe from all ten nuScenes mini scenes. Batch one, automatic height, 0.35 score floor. Wall time starts after reading the cloud and ends after NumPy boxes return. Host transfers, ground estimation, encoding, inference and suppression are included. Disk I/O, engine startup, rendering and ROS are excluded.
 
-| Scene | Scans | Median | P95 | Median vertical shift |
-|---|---:|---:|---:|---:|
-| A | 82 | 48.5 ms | 61.0 ms | +0.317 m |
-| B | 200 | 49.3 ms | 58.2 ms | +0.533 m |
-| C | 199 | 49.6 ms | 57.2 ms | +0.515 m |
-| Pooled | 481 | 49.4 ms | 58.4 ms | +0.517 m |
+| nuScenes mini | Frames | Median | P95 |
+|---|---:|---:|---:|
+| 0916 | 41 | 38.8 ms | 48.3 ms |
+| 1094 | 40 | 38.9 ms | 46.2 ms |
+| All scenes | 404 | 38.6 ms | 48.3 ms |
 
-The engine used the public model weights. The timing run shared the board with other work. Clocks and thermals were not controlled. Results describe this run only. The four-sensor dual-model pipeline has additional work and was excluded. These sequences have no ground-truth annotations. More boxes do not imply higher recall. The gallery samples every fifth frame. Its boxes and heading strokes are predictions.
+Clocks and thermals were uncontrolled. The gallery runs at 2 Hz, the recorded keyframe rate. Detector latency is independent of playback speed. The Waymo tutorial has three snapshots only. It is excluded from the timing table.
 
-## Repeat locally
+## Labeled validation diagnostic
+
+The validation manifest contains 81 frames from scenes 0103 and 0916. The command below uses the ego-aligned labels and zero fixed vertical translation. Each prediction may claim one unmatched ground-truth center of the same class within one horizontal metre. The threshold is 0.35. This is a local short-range diagnostic. It does not measure 3D IoU, orientation, official mAP or NDS. Training overlap with the upstream checkpoint is unknown.
+
+| Class | TP | FP | FN | Precision | Recall |
+|---|---:|---:|---:|---:|---:|
+| Car | 696 | 41 | 182 | 94.4% | 79.3% |
+| Truck | 32 | 0 | 12 | 100% | 72.7% |
+| Bus | 0 | 0 | 0 | — | — |
+| Bicycle | 5 | 1 | 11 | 83.3% | 31.3% |
+| Pedestrian | 250 | 13 | 376 | 95.1% | 39.9% |
+
+The low bicycle and pedestrian recall merits review. A busy visualization alone is a poor guide to missed objects. The vehicle mask, label taxonomy and single-scan visibility can all affect these counts.
+
+## Training path
+
+On the same 81 validation frames, the stable native packer reduced median CPU packing time from 12.17 to 1.78 ms per scan, approximately 6.8×. Cell IDs and point associations matched exactly. Feature comparisons used absolute tolerance 0.00002 for floating-point reductions. This measurement excludes I/O, target creation and network training.
 
 ```bash
-python3 -m tools.benchmark path/to/scene-a path/to/scene-b path/to/scene-c
-python3 -m pillarjet.evaluate build/sample/val.jsonl
+python3 -m tools.clips nuscenes
+python3 -m tools.benchmark --hz 2 data/demo/nuscenes/scene-*
+python3 -m pillarjet.evaluate data/demo/nuscenes/val.jsonl
+python3 -m tools.profile_pack data/demo/nuscenes/val.jsonl
 ```
 
-Each folder should contain ordered XYZI scans only. The benchmark resets temporal alignment between folders. The second command exercises class-aware center matching on synthetic data. For meaningful results, substitute a held-out labeled manifest.
+## Coverage
 
-## Validation coverage
-
-- Converted the upstream ONNX pair and reproduced the four published file hashes.
-- Loaded the deployment bundle in PyTorch, re-exported it, rebuilt TensorRT and checked detection counts on 27 scans. At 0.35, the 164 prediction rows across these frames matched exactly after sorting, including class, center, dimensions, yaw and confidence. Different TensorRT builds may choose different kernels.
-- Ran CPU backpropagation, checkpoint resume, ONNX export, target engine build and native inference with synthetic data.
-- Checked the merged-cloud ROS bridge with an isolated master and verified the original header stamp. Compiled the optional C++ vehicle adapter against a local SDK.
-- Full dataset training, official nuScenes and Waymo evaluation, multi-GPU throughput, vehicle integration and long-duration thermal tests remain unverified.
+- CPU training on two nuScenes frames with two validation frames exercised gradient accumulation, full backpropagation, EMA, resume, export, target engine build and local Waymo inference. This is a functional test only. The public weights are unchanged.
+- A two-process CPU run exercised DDP. Studio start, resume and export were checked separately.
+- CUDA training, multi-GPU performance, official dataset scores, long thermal runs and vehicle integration remain unverified.

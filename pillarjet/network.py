@@ -89,7 +89,9 @@ class PillarJet(nn.Module):
         )
 
     def forward(self, features, index, cells, batch):
-        x = self.encode(features, index, cells, batch)
+        return self.dense(self.encode(features, index, cells, batch))
+
+    def dense(self, x):
         out = []
         for i, stage in enumerate(self.stages):
             if i:

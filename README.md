@@ -1,40 +1,51 @@
 ![PillarJet — CenterPoint for Jetson Orin](docs/assets/hero.png)
 
 <p align="center">
-<a href="https://huggingface.co/hova88/PillarJet"><b>Pretrained weights</b></a> &nbsp; · &nbsp;
-<a href="docs/orin.md">Orin quickstart</a> &nbsp; · &nbsp;
+<a href="https://huggingface.co/hova88/PillarJet"><b>Weights</b></a> &nbsp; · &nbsp;
+<a href="docs/clips.md">Demo clips</a> &nbsp; · &nbsp;
+<a href="docs/studio.md">Train Studio</a> &nbsp; · &nbsp;
 <a href="docs/training.md">Training</a> &nbsp; · &nbsp;
-<a href="docs/data.md">Datasets</a> &nbsp; · &nbsp;
+<a href="docs/orin.md">Orin</a> &nbsp; · &nbsp;
 <a href="docs/ros.md">ROS 1</a> &nbsp; · &nbsp;
-<a href="docs/results.md">Benchmarks</a>
+<a href="docs/results.md">Results</a>
 </p>
 
-**Train a 3D LiDAR detector in PyTorch and run it on Jetson Orin Nano.** The same five-class network powers the standalone viewer and the ROS bridge.
+**One short-range LiDAR network from PyTorch training to Jetson deployment.**
 
-| Median latency | P95 latency | Model | Input |
+| Orin Nano median | P95 | Trainable parameters | CPU pillar packing |
 | :---: | :---: | :---: | :---: |
-| **49.4 ms** | **58.4 ms** | **3.40 M** parameters | **1** LiDAR sweep |
+| **38.6 ms** | **48.3 ms** | **3.40 M** | **6.8×** vs NumPy |
 
-[481 recorded scans](docs/results.md) · detector only · FP16 · Orin Nano
+[404 nuScenes mini keyframes](docs/results.md) · FP16 detector only · packing measured separately on 81 frames
 
 <table>
-<tr><td width="50%"><img src="docs/assets/junction.gif" alt="Short-range detections in scene B"></td><td width="50%"><img src="docs/assets/street.gif" alt="Short-range detections in scene C"></td></tr>
-<tr><td align="center">Scene B · 20 seconds</td><td align="center">Scene C · 19.9 seconds</td></tr>
+<tr><td width="50%"><img src="docs/assets/scene-0916.gif" alt="Parked vehicles and pedestrians"></td><td width="50%"><img src="docs/assets/scene-1094.gif" alt="Night traffic after rain"></td></tr>
+<tr><td align="center">nuScenes 0916 · Parking lot</td><td align="center">nuScenes 1094 · Night after rain</td></tr>
 </table>
 
-**On JetPack 5** with [development packages](docs/orin.md) installed
+### Run on Orin
+
+[JetPack 5 prerequisites](docs/orin.md) · [Waymo tutorial frames & nuScenes sequences](docs/clips.md)
 
 ```bash
 git clone https://github.com/hova88/PillarJet.git
 cd PillarJet
 ./deploy.sh
-python3 -m pillarjet.view build/sample --loop
+python3 -m pillarjet.view data/demo/waymo --hz 0.5 --loop
 ```
 
-| | Highlights |
-|---|---|
-| **Train** | [nuScenes, Waymo and custom data](docs/data.md) · AMP · DDP · resumable fine-tuning |
-| **Deploy** | [Tensor Core pillars, cuBLASLt ConvNeXt, TensorRT head](docs/architecture.md) · automatic ground alignment |
-| **Inspect** | [NumPy API, live BEV, JSONL and PNG](docs/orin.md) · [ROS 1 and four-sensor compatibility](docs/ros.md) |
+### Train Studio
 
-The demo generates synthetic scans. The figures show real predictions without ground truth. The [Autoware-derived model](https://huggingface.co/hova88/PillarJet) is intended for research. [Attribution and limitations](NOTICE.md) · [Contributing](CONTRIBUTING.md)
+[Launch experiments](docs/studio.md) · [Prepare custom scans](docs/data.md) · [Scale training](docs/training.md) · [Export for Orin](docs/architecture.md)
+
+![Train Studio with a two-epoch nuScenes pipeline check](docs/assets/studio.png)
+
+```bash
+pip install -r requirements-train.txt
+python -m tools.clips nuscenes
+python -m pillarjet.studio
+```
+
+Open [Train Studio](http://127.0.0.1:8765). Use a CUDA workstation for training. The preview uses a tiny CPU test run.
+
+**Research use** · [Autoware-derived model](https://huggingface.co/hova88/PillarJet) · [nuScenes / Motional imagery, CC BY-NC-SA 4.0](NOTICE.md) · [Contributing](CONTRIBUTING.md)

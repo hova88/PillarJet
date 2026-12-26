@@ -112,7 +112,8 @@ def augment(p, b):
 
 
 class Frames:
-    def __init__(self, path, train=False):
+    def __init__(self, path, train=False, native=False):
+        self.native = native
         self.root = Path(path).parent
         self.rows = [
             json.loads(line)
@@ -146,6 +147,10 @@ class Frames:
         p, b = self.raw(i)
         if self.train:
             augment(p, b)
+        if self.native:
+            from .packing import pack as native_pack
+
+            return (*native_pack(p), *targets(b))
         return (*pack(p), *targets(b))
 
 

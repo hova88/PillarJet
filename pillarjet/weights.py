@@ -117,7 +117,6 @@ if __name__ == "__main__":
     a.add_argument("destination", type=Path)
     args = a.parse_args()
     net = PillarJet()
-    net.load_state_dict(
-        torch.load(args.checkpoint, map_location="cpu", weights_only=True)["model"]
-    )
+    state = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
+    net.load_state_dict(state.get("ema") or state["model"])
     export(net, args.destination)

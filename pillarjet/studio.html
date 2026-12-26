@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="UTF-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>PillarJet · Train Studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #090e16;
+      color: #edf1fb;
+      font:
+        14px system-ui,
+        sans-serif;
+      --a: #58e7c1;
+      --muted: #93a4bc;
+      --line: #253245;
+    }
+    main,
+    header > div {
+      max-width: 1500px;
+      margin: auto;
+      padding: 0 3%;
+    }
+    header {
+      background: #0d1420;
+      border-bottom: 1px solid var(--line);
+    }
+    header > div,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    header > div {
+      height: 68px;
+    }
+    strong {
+      font-size: 19px;
+      letter-spacing: -0.6px;
+    }
+    em {
+      font: normal 16px system-ui;
+      color: var(--muted);
+      padding-left: 14px;
+      margin-left: 14px;
+      border-left: 1px solid #394859;
+    }
+    svg {
+      vertical-align: middle;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 25px;
+      letter-spacing: -0.7px;
+    }
+    h2 {
+      font-size: 15px;
+    }
+    small,
+    label,
+    p,
+    output {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    small {
+      font: 12px monospace;
+    }
+    section,
+    .metric {
+      background: #101926;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 20px;
+    }
+    main {
+      padding-bottom: 42px;
+    }
+    .work {
+      display: grid;
+      grid-template-columns: 308px minmax(0, 1fr);
+      gap: 20px;
+    }
+    .title {
+      margin: 26px 0 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+    .grid > * {
+      min-width: 0;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .metric {
+      padding: 16px 18px;
+    }
+    .metric b {
+      display: block;
+      font: 600 23px monospace;
+      margin-top: 7px;
+    }
+    .chart {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .chart section {
+      min-width: 0;
+    }
+    input,
+    select,
+    button {
+      border: 1px solid #314057;
+      color: inherit;
+      font: inherit;
+      border-radius: 7px;
+      padding: 9px 10px;
+      background: #0c131f;
+    }
+    input,
+    select {
+      width: 100%;
+      margin-top: 6px;
+      color: #e1ebff;
+      font-size: 13px;
+      outline-color: var(--a);
+    }
+    input[type="checkbox"] {
+      accent-color: var(--a);
+      width: auto;
+      margin: 0 8px 0 0;
+    }
+    label {
+      display: block;
+    }
+    form > label,
+    form > .grid {
+      margin: 15px 0;
+    }
+    button {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 550;
+    }
+    button:hover {
+      border-color: var(--a);
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    button.primary {
+      background: var(--a);
+      color: #05130e;
+      border: none;
+      width: 100%;
+      padding: 13px;
+      margin-top: 6px;
+    }
+    #status {
+      color: var(--a);
+      background: #14332f;
+      border: 1px solid #22574b;
+      border-radius: 28px;
+      padding: 6px 13px;
+      font: 12px monospace;
+    }
+    #runs {
+      min-width: 180px;
+      margin: 0;
+      width: auto;
+    }
+    #log {
+      background: #090f18;
+      white-space: pre-wrap;
+      overflow: auto;
+      height: 104px;
+      border-radius: 6px;
+      color: #aec0d6;
+      font: 12px/1.6 monospace;
+      padding: 12px;
+      margin: 14px 0 0;
+      word-break: break-all;
+    }
+    #preview {
+      width: 100%;
+      max-height: 288px;
+      object-fit: contain;
+      display: block;
+      margin: 8px auto;
+      background: #0a1119;
+      border-radius: 7px;
+    }
+    #plot {
+      width: 100%;
+      height: 250px;
+      display: block;
+    }
+    .tag {
+      font: 11px monospace;
+      color: var(--a);
+      letter-spacing: 1.3px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    #hint {
+      margin-top: 10px;
+      color: #fdc27b;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+    #next {
+      padding: 4px 8px;
+    }
+    #desc {
+      margin-top: 5px;
+    }
+    progress {
+      width: 100%;
+      height: 6px;
+      accent-color: var(--a);
+      border: 0;
+    }
+    progress::-webkit-progress-bar {
+      background: #24344a;
+      border-radius: 8px;
+    }
+    progress::-webkit-progress-value {
+      background: var(--a);
+      border-radius: 8px;
+    }
+    .legend {
+      display: flex;
+      gap: 18px;
+      margin: 14px 0 0;
+      font-size: 12px;
+    }
+    #detail {
+      margin-top: 14px;
+      line-height: 1.7;
+    }
+    #meta {
+      color: #8093ae;
+      line-height: 1.5;
+    }
+    @media (max-width: 1040px) {
+      .work {
+        grid-template-columns: 260px minmax(0, 1fr);
+      }
+      .chart {
+        grid-template-columns: 1fr;
+      }
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media (max-width: 720px) {
+      .work {
+        grid-template-columns: 1fr;
+      }
+      .title {
+        flex-wrap: wrap;
+      }
+      header small {
+        display: none;
+      }
+      .row {
+        flex-wrap: wrap;
+      }
+      section {
+        padding: 15px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <strong
+        ><svg width="34" height="32" viewBox="0 0 34 32">
+          <path
+            fill="#58e7c1"
+            d="M1 25V15l6-4v14zm9 0V8l6-4v21zm9 0V2l6 4v19z"
+          /></svg
+        >PillarJet<em>Train Studio</em></strong
+      >
+      <div class="controls">
+        <small>LOCAL WORKSPACE</small><span id="status">Connecting</span>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="row title">
+      <div>
+        <h1>Training overview</h1>
+        <p id="desc">Short Range · 288 × 288 · Five classes</p>
+      </div>
+      <div class="controls">
+        <small>RUN</small
+        ><select id="runs" aria-label="Run"></select
+        ><button id="resume">Resume</button><button id="stop">Stop</button>
+      </div>
+    </div>
+    <div class="work">
+      <section>
+        <div class="row">
+          <h2>New experiment</h2>
+          <span class="tag">3.40M</span>
+        </div>
+        <form id="setup">
+          <label
+            >Run name<input
+              id="name"
+              required
+              pattern="[A-Za-z0-9][A-Za-z0-9_\-]{0,63}"
+              value="short-range-01"
+          /></label>
+          <label>Dataset<select id="dataset" required></select></label>
+          <div class="grid">
+            <label
+              >Total epochs<input type="number" id="epochs" min="1" value="20"
+            /></label>
+            <label
+              >Batch per GPU<input type="number" id="batch" min="1" value="2"
+            /></label>
+            <label
+              >Learning rate<input
+                type="number"
+                id="lr"
+                step="any"
+                value="0.0001"
+            /></label>
+            <label
+              >Precision<select id="precision">
+                <option value="auto">Auto</option>
+                <option>bf16</option>
+                <option>fp16</option>
+                <option>fp32</option>
+              </select></label
+            >
+            <label
+              >Workers<input type="number" id="workers" min="0" value="2"
+            /></label>
+            <label
+              >Processes<input type="number" id="gpus" min="1" value="1"
+            /></label>
+            <label
+              >Accumulate<input type="number" id="accumulate" min="1" value="1"
+            /></label>
+            <label
+              >EMA decay<input type="number" id="ema" step=".001" value="0.999"
+            /></label>
+          </div>
+          <label
+            ><input id="init" type="checkbox" checked />Initialize from
+            model/</label
+          >
+          <label
+            ><input id="freeze_body" type="checkbox" />Train neck and head
+            only</label
+          >
+          <label
+            ><input id="compile" type="checkbox" />Compile dense network</label
+          >
+          <button class="primary" id="train">▶ &nbsp; Start training</button>
+          <div id="hint" role="alert"></div>
+        </form>
+      </section>
+      <div style="min-width: 0">
+        <div class="metrics">
+          <div class="metric">
+            <p>Epoch</p>
+            <b id="epoch">—</b>
+          </div>
+          <div class="metric">
+            <p>Training loss</p>
+            <b id="loss">—</b>
+          </div>
+          <div class="metric">
+            <p>Best validation</p>
+            <b id="best" style="color: var(--a)">—</b>
+          </div>
+          <div class="metric">
+            <p>Scans / second</p>
+            <b id="speed">—</b>
+          </div>
+        </div>
+        <div class="chart">
+          <section>
+            <div class="row">
+              <h2>Loss history</h2>
+              <small id="device"></small>
+            </div>
+            <div class="legend">
+              <span style="color: #58e7c1">● Training</span
+              ><span style="color: #96a3ff">● Validation</span>
+            </div>
+            <canvas id="plot"></canvas
+            ><progress id="progress" max="1" value="0"></progress>
+            <p id="detail"></p>
+          </section>
+          <section>
+            <div class="row">
+              <h2>Validation labels</h2>
+              <button id="next">Next →</button>
+            </div>
+            <img
+              id="preview"
+              alt="Select a labeled dataset to inspect its validation frames"
+            />
+            <p id="meta"></p>
+          </section>
+        </div>
+        <section>
+          <div class="row">
+            <div>
+              <h2>Run log</h2>
+              <p id="paths"></p>
+            </div>
+            <button id="export">Export best →</button>
+          </div>
+          <pre id="log"></pre>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let selected = "",
+      idx = 0,
+      shown = "",
+      state = {};
+    function choices(el, arr, value) {
+      if (
+        JSON.stringify([...el.options].map((o) => o.value)) !==
+        JSON.stringify(arr)
+      )
+        el.replaceChildren(...arr.map((k) => new Option(k, k)));
+      if (arr.includes(value)) el.value = value;
+    }
+    function chart(rows) {
+      const c = $("plot"),
+        w = c.clientWidth,
+        h = 250,
+        d = devicePixelRatio,
+        ctx = c.getContext("2d");
+      c.width = w * d;
+      c.height = h * d;
+      ctx.scale(d, d);
+      ctx.font = "11px monospace";
+      ctx.fillStyle = "#899db9";
+      let top =
+        Math.max(0.01, ...rows.flatMap((r) => [r.train, r.validation])) * 1.1;
+      for (let i = 0; i <= 4; i++) {
+        let y = 25 + i * 48;
+        ctx.fillText(((top * (4 - i)) / 4).toFixed(2), 0, y + 4);
+        ctx.strokeStyle = "#263447";
+        ctx.beginPath();
+        ctx.moveTo(46, y);
+        ctx.lineTo(w - 10, y);
+        ctx.stroke();
+      }
+      if (!rows.length) {
+        ctx.fillText("Waiting for a completed epoch", 55, 104);
+        return;
+      }
+      for (let [key, col] of [
+        ["train", "#58e7c1"],
+        ["validation", "#96a3ff"],
+      ]) {
+        let pts = rows.map((r, i) => [
+          50 + ((w - 65) * i) / Math.max(1, rows.length - 1),
+          217 - (192 * r[key]) / top,
+        ]);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = ctx.fillStyle = col;
+        ctx.beginPath();
+        for (let [x, y] of pts) ctx.lineTo(x, y);
+        ctx.stroke();
+        for (let [x, y] of pts) {
+          ctx.beginPath();
+          ctx.arc(x, y, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.fillStyle = "#899db9";
+      ctx.fillText("Epoch " + rows[0].epoch, 46, 240);
+      if (rows.length > 1)
+        ctx.fillText("Epoch " + rows.at(-1).epoch, w - 76, 240);
+    }
+    function preview() {
+      let a = $("dataset").value;
+      if (!a) return;
+      let path = "/preview?data=" + encodeURIComponent(a) + "&i=" + idx;
+      if (path !== shown) {
+        shown = path;
+        $("preview").src = path;
+        $("meta").textContent = a + " · validation sample " + (idx + 1);
+      }
+    }
+    $("next").onclick = () => {
+      idx++;
+      preview();
+    };
+    $("dataset").onchange = () => {
+      idx = 0;
+      preview();
+    };
+    $("runs").onchange = () => {
+      selected = $("runs").value;
+      refresh();
+    };
+    async function refresh() {
+      try {
+        let s = await (
+          await fetch("/state?run=" + encodeURIComponent(selected))
+        ).json();
+        if (s.error) throw Error(s.error);
+        state = s;
+        let busy = s.status === "Running",
+          m = s.metrics || [],
+          last = m.at(-1) || {},
+          t = (s.steps || []).at(-1) || {},
+          cfg = s.config || {};
+        choices($("runs"), s.runs, s.selected);
+        choices(
+          $("dataset"),
+          s.datasets,
+          $("dataset").value || "demo/nuscenes",
+        );
+        preview();
+        $("status").textContent =
+          "● " +
+          s.status +
+          (busy ? " · " + s.operation + " / " + s.current : "");
+        $("stop").disabled = !busy || s.current !== s.selected;
+        $("train").disabled = busy || !s.datasets.length;
+        $("resume").disabled = busy || !s.resume;
+        $("export").disabled = busy || !s.best;
+        $("epoch").textContent = cfg.epochs
+          ? (t.epoch || last.epoch || 0) + " / " + cfg.epochs
+          : "—";
+        $("loss").textContent = (t.loss ?? last.train)?.toFixed(4) ?? "—";
+        $("best").textContent = m.length
+          ? Math.min(...m.map((r) => r.validation)).toFixed(4)
+          : "—";
+        $("speed").textContent = (last.scans_s ?? t.scans_s)?.toFixed(3) ?? "—";
+        $("device").textContent = cfg.device
+          ? (cfg.device + " · " + cfg.effective_precision).toUpperCase()
+          : "";
+        $("progress").value = t.steps
+          ? (t.epoch - 1 + t.step / t.steps) / cfg.epochs
+          : 0;
+        $("detail").textContent = t.step
+          ? "Step " +
+            t.step +
+            " / " +
+            t.steps +
+            "   ·   LR " +
+            t.lr.toExponential(2) +
+            "   ·   " +
+            cfg.frames +
+            " train / " +
+            cfg.val_frames +
+            " val"
+          : "Waiting for training metrics";
+        $("paths").textContent = s.selected
+          ? "runs/" + s.selected + (s.exported ? "/export/" : "/")
+          : "";
+        $("log").textContent =
+          s.log ||
+          m
+            .slice(-4)
+            .map((r) => JSON.stringify(r))
+            .join("\n") ||
+          "Select a dataset and start an experiment.";
+        $("log").scrollTop = $("log").scrollHeight;
+        if (!s.datasets.length)
+          $("hint").textContent =
+            "Prepare data with python -m tools.clips nuscenes";
+        chart(m);
+      } catch (e) {
+        $("hint").textContent = e.message;
+      }
+    }
+    async function job(action) {
+      let d = {
+        action,
+        name: action === "train" ? $("name").value : $("runs").value,
+      };
+      for (let k of [
+        "epochs",
+        "dataset",
+        "batch",
+        "lr",
+        "workers",
+        "gpus",
+        "accumulate",
+        "precision",
+        "ema",
+      ])
+        d[k] = $(k).value;
+      for (let k of ["init", "freeze_body", "compile"]) d[k] = $(k).checked;
+      if (
+        action === "stop" &&
+        !confirm(
+          "Stop the active process? Only complete checkpoints will be kept.",
+        )
+      )
+        return;
+      if (
+        action === "resume" &&
+        !confirm(
+          "Resume " +
+            d.name +
+            " with its saved settings through epoch " +
+            d.epochs +
+            "?",
+        )
+      )
+        return;
+      let res = await (
+        await fetch("/job", {
+          method: "POST",
+          headers: {
+            "X-PillarJet": "studio",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(d),
+        })
+      ).json();
+      $("hint").textContent = res.error || "";
+      if (!res.error) selected = d.name;
+      refresh();
+    }
+    $("setup").onsubmit = (e) => {
+      e.preventDefault();
+      job("train");
+    };
+    for (let k of ["resume", "stop", "export"]) $(k).onclick = () => job(k);
+    window.addEventListener("resize", () => chart(state.metrics || []));
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+</html>

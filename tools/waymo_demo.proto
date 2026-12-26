@@ -1,0 +1,22 @@
+syntax = "proto2";
+package pillarjet;
+// Partial wire schema for the official Waymo tutorial frames, first return only.
+message Shape { repeated int32 dims=1; }
+message Matrix { repeated float data=1 [packed=true]; optional Shape shape=2; }
+message Pose { repeated double transform=1; }
+message Calibration {
+ optional int32 name=1;
+ repeated double beams=2;
+ optional double low=3;
+ optional double high=4;
+ optional Pose extrinsic=5;
+}
+message Context { optional string name=1; repeated Calibration sensors=3; }
+message Image { optional bytes ranges=2; optional bytes poses=4; }
+message Laser { optional int32 name=1; optional Image first=2; }
+message Frame {
+ optional Context context=1;
+ optional int64 stamp=2;
+ optional Pose pose=3;
+ repeated Laser lasers=5;
+}

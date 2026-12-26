@@ -42,7 +42,13 @@ def render(p, b, dz):
     u = (480 - y[mask] * 21).astype(int)
     v = (669 - x[mask] * 21).astype(int)
     h = np.clip((z[mask] + dz) * 90, 0, 135).astype("uint8")
-    image[v, u] = np.stack((113 + h, 89 + h, 66 + h), 1)
+    colors = np.stack((113 + h, 89 + h, 66 + h), 1)
+    image[v, u] = colors
+    if len(u) < 60000:
+        v = v.clip(max=958)
+        image[v + 1, u] = colors
+        image[v, u + 1] = colors
+    labels = []
     cv2.fillConvexPoly(
         image,
         np.array([[480, 648], [469, 680], [480, 675], [491, 680]]),
@@ -71,6 +77,22 @@ def render(p, b, dz):
         )
         label = f"{CLASSES[int(k)].upper()} {s:.2f}"
         pos = (min(817, max(3, poly[:, 0].min())), max(20, poly[:, 1].min() - 6))
+        for dx, dy in (
+            (0, 0),
+            (0, -20),
+            (0, 20),
+            (-82, 0),
+            (0, -40),
+            (0, 40),
+            (-82, -20),
+        ):
+            px, py = max(3, pos[0] + dx), min(952, max(20, pos[1] + dy))
+            if all(abs(px - a) > 138 or abs(py - b) > 18 for a, b in labels):
+                pos = (px, py)
+                labels.append(pos)
+                break
+        else:
+            continue
         for color, t in [((20, 15, 10), 4), (col, 1)]:
             cv2.putText(image, label, pos, 0, 0.46, color, t, cv2.LINE_AA)
     return image

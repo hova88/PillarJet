@@ -13,7 +13,10 @@ from pillarjet.view import read
 a = argparse.ArgumentParser(description=__doc__)
 a.add_argument("folders", nargs="+", type=Path)
 a.add_argument("--model", default=ROOT / "model")
+a.add_argument("--hz", type=float, default=10.0)
 args = a.parse_args()
+if args.hz <= 0:
+    a.error("Expected positive Hz")
 det = Detector(args.model)
 all_ms = []
 for folder in args.folders:
@@ -24,7 +27,7 @@ for folder in args.folders:
     for i, f in enumerate(files):
         p = read(f)
         t = time.perf_counter()
-        boxes, dz = det(p, i * 0.1)
+        boxes, dz = det(p, i / args.hz)
         times.append(1000 * (time.perf_counter() - t))
     print(
         json.dumps(
